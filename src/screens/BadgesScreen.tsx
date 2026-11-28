@@ -77,7 +77,7 @@ export default function BadgesScreen() {
                 {isMinted
                   ? `Minted on Devnet (${minted[days].slice(0, 10)}...)`
                   : unlocked
-                  ? 'Unlocked — ready to mint via Solana Mobile Wallet'
+                  ? 'Unlocked — ready to mint via Solana Wallet'
                   : `Reach a ${days}-day streak to unlock`}
               </Text>
             </View>
