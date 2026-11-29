@@ -4,8 +4,14 @@ import * as SecureStore from 'expo-secure-store';
 import { encryptEntryPayload, decryptEntryPayload } from './crypto';
 import { Platform } from 'react-native';
 
-const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL!;
-const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
+function getRequiredEnv(name: string): string {
+  const value = process.env[name]?.trim();
+  if (!value) throw new Error(`Missing required app configuration: ${name}`);
+  return value;
+}
+
+const supabaseUrl = getRequiredEnv('EXPO_PUBLIC_SUPABASE_URL');
+const supabaseAnonKey = getRequiredEnv('EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY');
 
 const isBrowser =
   Platform.OS === 'web' &&
@@ -45,7 +51,8 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
 });
 
 export async function ensureAuthSession(): Promise<string> {
-  const { data: sessionData } = await supabase.auth.getSession();
+  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) throw sessionError;
   if (sessionData.session?.user) {
     return sessionData.session.user.id;
   }
@@ -80,30 +87,32 @@ export async function saveDailyCheckIn(params: {
   );
   if (entryErr) throw entryErr;
 
-  const { data: streakRow } = await supabase
+  const { data: streakData, error: streakError } = await supabase
     .from('streaks')
-    .select('*')
+    .select('current_streak, longest_streak, last_checkin_date')
     .eq('user_id', userId)
     .maybeSingle();
+  if (streakError) throw streakError;
 
   let currentStreak = 1;
-  let longestStreak = streakRow?.longest_streak || 1;
+  let longestStreak = streakData?.longest_streak || 1;
 
-  if (streakRow) {
-    if (streakRow.last_checkin_date === today) {
-      currentStreak = streakRow.current_streak;
-    } else if (streakRow.last_checkin_date === yesterday) {
-      currentStreak = streakRow.current_streak + 1;
+  if (streakData) {
+    if (streakData.last_checkin_date === today) {
+      currentStreak = streakData.current_streak;
+    } else if (streakData.last_checkin_date === yesterday) {
+      currentStreak = streakData.current_streak + 1;
     }
     longestStreak = Math.max(longestStreak, currentStreak);
   }
 
-  await supabase.from('streaks').upsert({
+  const { error: streakUpdateError } = await supabase.from('streaks').upsert({
     user_id: userId,
     current_streak: currentStreak,
     longest_streak: longestStreak,
     last_checkin_date: today,
   });
+  if (streakUpdateError) throw streakUpdateError;
 
   return { currentStreak, longestStreak };
 }

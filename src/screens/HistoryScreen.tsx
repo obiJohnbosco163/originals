@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, FlatList, StyleSheet } from 'react-native';
+import { View, Text, FlatList, StyleSheet, Alert } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Colors } from '../theme/colors';
 import { fetchDecryptedHistory } from '../services/supabase';
@@ -9,7 +9,14 @@ export default function HistoryScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      fetchDecryptedHistory().then(setEntries).catch(() => {});
+      fetchDecryptedHistory()
+        .then(setEntries)
+        .catch((error: unknown) => {
+          Alert.alert(
+            'History unavailable',
+            error instanceof Error ? error.message : 'Could not load your check-ins.'
+          );
+        });
     }, [])
   );
 

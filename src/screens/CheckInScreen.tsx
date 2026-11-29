@@ -31,8 +31,11 @@ export default function CheckInScreen({ navigation }: any) {
         audioBase64: nurture.audioBase64,
         currentStreak: streakStats.currentStreak,
       });
-    } catch (err: any) {
-      Alert.alert('Check-in issue', err.message || 'Please try again.');
+    } catch (error) {
+      Alert.alert(
+        'Check-in issue',
+        error instanceof Error ? error.message : 'Please try again.'
+      );
     } finally {
       setLoading(false);
     }
@@ -70,6 +73,7 @@ export default function CheckInScreen({ navigation }: any) {
         placeholderTextColor={Colors.textSecondary}
         multiline
         numberOfLines={4}
+        maxLength={2000}
         value={note}
         onChangeText={setNote}
       />
