@@ -2,7 +2,7 @@
 
 Originals is an Expo app for private daily check-ins, AI-generated reflections, and
 Solana streak badges. The API, app, and Anchor program live in sibling directories:
-`originals-api`, `originals-app`, and `originals-program: https://github.com/obiJohnbosco163/originals-program`.
+`originals-api`, `originals-app`, and originals-program: https://github.com/obiJohnbosco163/originals-program.
 
 ## Configure services
 
